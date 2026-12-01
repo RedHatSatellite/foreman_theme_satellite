@@ -90,7 +90,7 @@ test('hides localized table documentation without hiding other dropdown actions'
 test('welcome sentences keep their documentation links', async () => {
   assert.doesNotMatch(styles, /a\[href/);
   createDOM(`
-    <div class="pf-v5-c-empty-state__body">
+    <div class="pf-v6-c-empty-state__body">
       <div class="empty-state-description">No discovered hosts found in this context.</div>
       <span id="discovered">For more information please see <a href="/links/plugin_manual?name=foreman_discovery">documentation</a></span>
     </div>
