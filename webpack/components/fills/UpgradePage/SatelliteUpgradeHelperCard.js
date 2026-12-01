@@ -13,7 +13,7 @@ import { translate as __ } from 'foremanReact/common/I18n';
 import { getUpgradeURL } from 'foremanReact/common/helpers';
 
 const SatelliteUpgradeHelperCard = () => (
-  <Card ouiaId="upgrade-docs-satellite-helper" isFlat>
+  <Card ouiaId="upgrade-docs-satellite-helper">
     <CardTitle component="h4">{__('Satellite upgrade helper')}</CardTitle>
     <CardBody>
       {__(

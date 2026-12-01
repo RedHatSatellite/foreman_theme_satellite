@@ -19,8 +19,8 @@
 
 body.eol-banner-present {
   --eol-banner-height: calc(
-    2 * var(--pf-v5-global--spacer--xs) + 2 *
-      (var(--pf-v5-global--LineHeight--md) * var(--pf-v5-global--FontSize--sm))
-  ); // banner height is line height and a small padding
-  --header-height: (70px + var(--eol-banner-height));
+    2 * var(--pf-t--global--spacer--xs) + 2 *
+      (var(--pf-t--global--font--line-height--body) * var(--pf-t--global--font--size--sm))
+  ); // two lines plus the banner's block padding
+  --header-height: calc(69px + var(--eol-banner-height));
 }

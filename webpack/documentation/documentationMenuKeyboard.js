@@ -1,9 +1,9 @@
-// PatternFly's legacy dropdown keeps references to CSS-hidden items. Handle
-// navigation in affected menus before its handler attempts to focus those refs.
+// PatternFly 6 menus are portaled to the document, so a key event on the
+// toggle is not inside the menu. Hidden documentation items still take the
+// first focus unless we move it first.
 const navigationKeys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 const openingKeys = [...navigationKeys, 'Enter', ' '];
-const dropdownSelector = '.pf-v5-c-dropdown';
-const menuSelector = '.pf-v5-c-dropdown__menu';
+const menuSelector = '.pf-v6-c-menu';
 const itemSelector = '[role="menuitem"]';
 
 const isVisible = node => {
@@ -21,16 +21,40 @@ const isVisible = node => {
   return true;
 };
 
+const itemIsDocumentation = (item, isDocumentationControl) => {
+  if (isDocumentationControl(item)) return true;
+  const row = item.closest('.pf-v6-c-menu__list-item');
+  if (!row) return false;
+  if (isDocumentationControl(row)) return true;
+  return [...row.querySelectorAll('[data-ouia-component-id]')].some(
+    isDocumentationControl
+  );
+};
+
 export default function installMenuKeyboard(doc, isDocumentationControl) {
   const frames = new Set();
-  const navigate = (dropdown, key, current) => {
-    const menu = dropdown.querySelector(menuSelector);
+  const isDocItem = item => itemIsDocumentation(item, isDocumentationControl);
+
+  const findMenu = target => {
+    const owned = target.closest(menuSelector);
+    if (owned) return owned;
+    const toggle = target.closest('[aria-expanded="true"]');
+    if (!toggle) return null;
+    return (
+      [...target.ownerDocument.querySelectorAll(menuSelector)].find(menu => {
+        if (!isVisible(menu)) return false;
+        return [...menu.querySelectorAll(itemSelector)].some(isDocItem);
+      }) || null
+    );
+  };
+
+  const navigate = (menu, key, current, toggle) => {
     if (!menu || !isVisible(menu)) return false;
     const items = [...menu.querySelectorAll(itemSelector)];
-    if (!items.some(isDocumentationControl)) return false;
+    if (!items.some(isDocItem)) return false;
     const available = items.filter(
       item =>
-        !isDocumentationControl(item) &&
+        !isDocItem(item) &&
         !item.hasAttribute('disabled') &&
         item.getAttribute('aria-disabled') !== 'true' &&
         isVisible(item)
@@ -46,19 +70,20 @@ export default function installMenuKeyboard(doc, isDocumentationControl) {
       nextIndex = (currentIndex + 1) % available.length;
     }
     const target =
-      available[nextIndex] || dropdown.querySelector('[aria-expanded]');
+      available[nextIndex] ||
+      toggle ||
+      menu.ownerDocument.querySelector('[aria-expanded="true"]');
     if (target) target.focus();
     return true;
   };
 
   const handleEvent = event => {
-    const dropdown = event.target.closest(dropdownSelector);
-    if (!dropdown) return;
+    const menu = findMenu(event.target);
     const toggle = event.target.closest('[aria-expanded]');
     const key = event.type === 'click' ? 'Enter' : event.key;
-    if (event.type === 'keydown' && navigationKeys.includes(key)) {
+    if (event.type === 'keydown' && navigationKeys.includes(key) && menu) {
       const current = event.target.closest(itemSelector);
-      if (navigate(dropdown, key, current)) {
+      if (navigate(menu, key, current, toggle)) {
         event.preventDefault();
         event.stopImmediatePropagation();
         return;
@@ -73,7 +98,8 @@ export default function installMenuKeyboard(doc, isDocumentationControl) {
         toggle.isConnected &&
         toggle.getAttribute('aria-expanded') === 'true'
       ) {
-        navigate(dropdown, key, null);
+        const opened = findMenu(toggle);
+        if (opened) navigate(opened, key, null, toggle);
       }
     });
     frames.add(frame);
