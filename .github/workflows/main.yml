@@ -27,7 +27,9 @@ jobs:
       fail-fast: false
       matrix:
         foreman:
-          - develop
+          # PatternFly 6 core PR. Drop this pin once it lands in develop.
+          # https://github.com/theforeman/foreman/pull/11422
+          - refs/pull/11422/head
     uses: theforeman/actions/.github/workflows/foreman_plugin.yml@v1
     with:
       runner: ubuntu-22.04
