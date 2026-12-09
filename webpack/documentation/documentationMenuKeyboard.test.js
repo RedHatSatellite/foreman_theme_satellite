@@ -12,11 +12,11 @@ import '@testing-library/jest-dom';
 import {
   Dropdown,
   DropdownItem,
-  DropdownToggle,
-  DropdownGroup,
-} from '@patternfly/react-core/deprecated';
-import { ActionButtons } from 'foremanReact/components/PF4/TableIndexPage/ActionButtons';
-import DocumentationLink from 'foremanReact/components/PF4/DocumentationLink';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { ActionButtons } from 'foremanReact/components/PF/TableIndexPage/ActionButtons';
+import DocumentationLink from 'foremanReact/components/PF/DocumentationLink';
 import { installDocumentationHiding } from './hideDocumentation';
 
 const styles = fs
@@ -43,35 +43,37 @@ afterEach(() => {
   document.getElementById('documentation-test-style').remove();
 });
 
-// Use the same grouped PatternFly menu and documentation component as bookmarks.
+// Same PatternFly 6 menu and documentation component the bookmarks dropdown renders.
 const BookmarksMenu = () => {
   const [isOpen, setOpen] = useState(false);
   return (
     <Dropdown
       ouiaId="test-bookmarks"
       isOpen={isOpen}
-      isGrouped
-      toggle={
-        <DropdownToggle onToggle={(_event, open) => setOpen(open)}>
+      onOpenChange={setOpen}
+      toggle={toggleRef => (
+        <MenuToggle
+          ref={toggleRef}
+          isExpanded={isOpen}
+          onClick={() => setOpen(open => !open)}
+        >
           Bookmarks
-        </DropdownToggle>
-      }
+        </MenuToggle>
+      )}
     >
-      <DropdownGroup>
+      <DropdownList>
         <DocumentationLink href="/links/manual" />
-        <DropdownItem ouiaId="saved-bookmark" href="/hosts?search=saved">
-          Saved bookmark
-        </DropdownItem>
+        <DropdownItem ouiaId="saved-bookmark">Saved bookmark</DropdownItem>
         <DropdownItem ouiaId="disabled-bookmark" isDisabled>
           Unavailable bookmark
         </DropdownItem>
         <DropdownItem ouiaId="manage-bookmarks">Manage bookmarks</DropdownItem>
-      </DropdownGroup>
+      </DropdownList>
     </Dropdown>
   );
 };
 
-const press = (element, key) =>
+const press = (element, key) => {
   fireEvent.keyDown(element, {
     key,
     keyCode: {
@@ -83,6 +85,15 @@ const press = (element, key) =>
       Escape: 27,
     }[key],
   });
+  // jsdom does not turn Enter or Space on a button into a click. Browsers do,
+  // and that click is what opens a PatternFly 6 menu toggle.
+  if (
+    (key === 'Enter' || key === ' ') &&
+    element.hasAttribute('aria-expanded')
+  ) {
+    fireEvent.click(element);
+  }
+};
 
 test('table dropdown skips documentation and wraps between functional actions', async () => {
   const refresh = jest.fn();
@@ -117,11 +128,17 @@ test('table dropdown skips documentation and wraps between functional actions', 
   expect(first).toHaveFocus();
   press(first, 'End');
   expect(last).toHaveFocus();
-  press(last, 'Enter');
-  expect(refresh).toHaveBeenCalledTimes(1);
   press(last, 'Escape');
   await waitFor(() => expect(toggle).toHaveFocus());
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  press(toggle, 'Enter');
+  const refreshItem = await screen.findByRole('menuitem', { name: 'Refresh' });
+  refreshItem.focus();
+  press(refreshItem, 'Enter');
+  expect(refresh).toHaveBeenCalledTimes(1);
+  await waitFor(() =>
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  );
 });
 
 test.each(['Enter', ' '])(

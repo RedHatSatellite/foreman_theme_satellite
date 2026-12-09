@@ -1,13 +1,11 @@
 .satellite-theme {
-  #foreman-page .pf-v5-c-masthead {
-    .pf-v5-c-masthead__brand {
-      height: inherit;
-    }
+  #foreman-page .pf-v6-c-masthead {
+    // Drops Foreman's navbar.png. gray-95 is #151515, the PF5 page-header color.
+    background: var(--pf-t--color--gray--95);
+    background-size: cover;
 
     .navbar-brand-txt {
       display: none !important;
     }
-    background: var(--pf-v5-c-page__header--BackgroundColor);
-    background-size: cover;
   }
 }
