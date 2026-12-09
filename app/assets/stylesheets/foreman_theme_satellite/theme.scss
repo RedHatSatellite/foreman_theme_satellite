@@ -16,3 +16,11 @@
 #satellite-eol-banner .eol-banner-content {
   overflow-x: auto;
 }
+
+body.eol-banner-present {
+  --eol-banner-height: calc(
+    2 * var(--pf-t--global--spacer--xs) + 2 *
+      (var(--pf-t--global--font--line-height--body) * var(--pf-t--global--font--size--sm))
+  ); // two lines plus the banner's block padding
+  --header-height: calc(69px + var(--eol-banner-height));
+}
