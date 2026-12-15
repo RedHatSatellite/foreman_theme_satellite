@@ -19,8 +19,11 @@ const controlSelector = controlIds
   .map(id => `[data-ouia-component-id="${id}"]`)
   .join(',');
 
-const dropdownItemSelector =
-  '[data-ouia-component-id="action-buttons-dropdown"] [data-ouia-component-id]';
+// PatternFly 6 portals the menu to the document, outside the toggle container.
+const dropdownItemSelector = [
+  '[data-ouia-component-id="action-buttons-dropdown"] [data-ouia-component-id]',
+  '.pf-v6-c-menu [data-ouia-component-id]',
+].join(',');
 
 const httpHref = /^https?:\/\//i;
 
@@ -30,9 +33,10 @@ const isDocumentationControl = (node, documentationLabel) => {
   const id = node.getAttribute('data-ouia-component-id');
   if (!id) return false;
   if (controlIdSet.has(id)) return true;
+  if (id !== `${documentationLabel}-dropdown-item`) return false;
   return (
-    id === `${documentationLabel}-dropdown-item` &&
-    node.closest('[data-ouia-component-id="action-buttons-dropdown"]') !== null
+    node.closest('[data-ouia-component-id="action-buttons-dropdown"]') !==
+      null || node.closest('.pf-v6-c-menu') !== null
   );
 };
 

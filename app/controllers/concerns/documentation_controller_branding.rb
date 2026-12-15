@@ -76,6 +76,26 @@ module DocumentationControllerBranding
 
   private
 
+  # Foreman rejects redirects to hosts outside trusted_redirect_domains.
+  # The documentation server is an admin setting, including an offline portal.
+  def allowed_redirect?(url)
+    return true if configured_documentation_host?(url)
+
+    super
+  end
+
+  def configured_documentation_host?(url)
+    destination = URI.parse(url.to_s)
+    configured = URI.parse(Setting[:satellite_documentation_url].to_s)
+    return false unless destination.host && configured.host
+    return false unless %w[http https].include?(destination.scheme)
+    return false unless %w[http https].include?(configured.scheme)
+
+    destination.host.casecmp(configured.host).zero?
+  rescue URI::InvalidURIError, TypeError
+    false
+  end
+
   def redirect_root_url(upstream_url)
     docs_url_setting = Foreman.settings.find(:satellite_documentation_url)
     return upstream_url if docs_url_setting.value == docs_url_setting.default
