@@ -184,7 +184,6 @@ Lint/Debugger:
 Lint/MissingCopEnableDirective:
   Exclude:
     - 'app/helpers/theme_application_helper.rb'
-    - 'lib/foreman_theme_satellite/documentation.rb'
 
 # Offense count: 1
 Lint/MissingSuper:
@@ -202,7 +201,6 @@ Lint/ParenthesesAsGroupedExpression:
 Lint/RedundantCopDisableDirective:
   Exclude:
     - 'app/helpers/theme_application_helper.rb'
-    - 'lib/foreman_theme_satellite/documentation.rb'
 
 # Offense count: 13
 # Cop supports --auto-correct.
@@ -336,7 +334,6 @@ Style/IfUnlessModifier:
 # SupportedStyles: literals, strict
 Style/MutableConstant:
   Exclude:
-    - 'lib/foreman_theme_satellite/documentation.rb'
     - 'lib/generators/foreman_theme_satellite/lib/color_changer.rb'
 
 # Offense count: 1
@@ -351,14 +348,6 @@ Style/ParenthesesAroundCondition:
 Style/RedundantBegin:
   Exclude:
     - 'lib/foreman_theme_satellite/engine.rb'
-
-# Offense count: 1
-# Cop supports --auto-correct.
-# Configuration parameters: EnforcedStyle, AllowInnerSlashes.
-# SupportedStyles: slashes, percent_r, mixed
-Style/RegexpLiteral:
-  Exclude:
-    - 'lib/foreman_theme_satellite/documentation.rb'
 
 # Offense count: 3
 # Cop supports --auto-correct.
@@ -404,7 +393,6 @@ Style/TrailingCommaInHashLiteral:
     - 'app/services/concerns/setting_registry_branding.rb'
     - 'lib/foreman_theme_satellite/foreman_brand.rb'
     - 'lib/foreman_theme_satellite/deprecated_templates.rb'
-    - 'lib/foreman_theme_satellite/documentation.rb'
     - 'lib/foreman_theme_satellite/engine.rb'
     - 'lib/generators/foreman_theme_satellite/lib/color_changer.rb'
 
