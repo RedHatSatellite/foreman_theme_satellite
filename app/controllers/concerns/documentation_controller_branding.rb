@@ -1,5 +1,3 @@
-require_relative '../../../lib/foreman_theme_satellite/documentation'
-
 module DocumentationControllerBranding
   extend ActiveSupport::Concern
 
@@ -16,43 +14,8 @@ module DocumentationControllerBranding
     end
   end
 
-  def documentation_url(section = nil, options = {})
-    url = ''
-    unless section.nil?
-      dictionary = ForemanThemeSatellite::Documentation::USER_GUIDE_DICTIONARY
-      matched_key = dictionary.keys.sort_by(&:length).reverse.find {|key| section.include? key}
-      url = "#{documentation_root}/#{dictionary[matched_key]}" if matched_key
-    end
-    if url.empty?
-      upstream_url = super(section, options)
-      url = if (upstream_url =~ /redhat.com/)
-              redirect_root_url(upstream_url)
-            else
-              documentation_root_url
-            end
-    end
-    url
-  end
-
-  def plugin_documentation_url
-    branded_url = ForemanThemeSatellite::Documentation::PLUGINS_DOCUMENTATION[plugin_documentation_params[:name]]
-    branded_url ? "#{documentation_root}/#{branded_url}" : super
-  end
-
-  def wiki_url(section: '')
-    documentation_url(section)
-  end
-
   def support_url
     'https://access.redhat.com/products/red-hat-satellite#get-support' # This is not included in RHOKP
-  end
-
-  # For new documentation at docs.theforeman.org
-  # We do not use flavor downstream, but keeping it here for the same method signature
-  # rubocop:disable Lint/UnusedMethodArgument
-  def docs_url(guide:, flavor:, chapter: nil)
-    url = ForemanThemeSatellite::Documentation::DOCS_GUIDES_LINKS.dig(guide, chapter)
-    url ? "#{documentation_root}/#{url}" : "#{documentation_root}/#{guide.downcase}/#{chapter}"
   end
 
   def upgrade_url(section)
@@ -95,18 +58,4 @@ module DocumentationControllerBranding
   rescue URI::InvalidURIError, TypeError
     false
   end
-
-  def redirect_root_url(upstream_url)
-    docs_url_setting = Foreman.settings.find(:satellite_documentation_url)
-    return upstream_url if docs_url_setting.value == docs_url_setting.default
-
-    upstream_uri = URI.parse(upstream_url)
-    default_host = URI.parse(docs_url_setting.default).host
-    return upstream_url unless upstream_uri.host == default_host
-
-    downstream_uri = URI.parse(Setting[:satellite_documentation_url])
-    downstream_uri.path += upstream_uri.path
-    downstream_uri.to_s
-  end
-  # rubocop:enable Lint/UnusedMethodArgument
 end

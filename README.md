@@ -68,51 +68,6 @@ that will be branded automatically to
 "Добро пожаловать в Satellite"
 ```
 
-## Downstream documentation
-
-Many times we need to use a downstream link instead of an upstream one. The most
-common example for this is pointing to a documentation link.
-
-Documentation controls are hidden by this theme. Inline documentation links remain
-visible, and the `manual`, `docs`, `plugin_manual`, `wiki`, and upgrade documentation
-routes redirect to the configured Satellite version's landing page:
-`{base}/en/documentation/red_hat_satellite/{version}`. The base comes from the
-`satellite_documentation_url` setting, including offline documentation servers.
-Direct Satellite documentation links in the page are rewritten to `/links/manual`
-(with the application's URL prefix). Support and the upgrade helper keep their
-existing destinations.
-
-The detailed mappings in `lib/foreman_theme_satellite/documentation.rb` are retained
-for future restoration, but these redirects currently bypass them. The mapping
-examples below describe that retained mechanism, not the active redirect behavior.
-
-In foreman:
-``` ruby
-  <p><%= link_to _('Learn more about LDAP authentication in the documentation.'), documentation_url("4.1.1LDAPAuthentication")%></p>
-```
-will redirect to https://theforeman.org/manuals/2.2/index.html#4.1.1LDAPAuthentication
-
-to change that, we need to add a downstream documentation link to [`documentation.rb`](https://github.com/RedHatSatellite/foreman_theme_satellite/blob/develop/lib/foreman_theme_satellite/documentation.rb):
-
-``` ruby
-USER_GUIDE_DICTIONARY = {
-  # ...
-  'LDAPAuthentication' => "configuring_authentication_for_red_hat_satellite_users/index#configuring-an-ldap-server-as-an-external-identity-provider-for-project_authentication",
-  # ...
-}
-```
-
-### Fixing links checker failures
-
-The documentation table of contents is updated automatically from the downstream into the [`toc_update`](https://github.com/RedHatSatellite/foreman_theme_satellite/tree/toc_update) branch. If the links become incompatible with the new TOC, the links checker tests will fail in the PR for the new TOC. To fix the links the following procedure should be followed:
-
-1. Create a new branch from the latest `develop`
-2. Cherry pick the new TOC into the newly created branch from the `toc_update` branch.
-3. Update the links to work with the new TOC.
-4. Create a PR to theme's `develop` branch.
-
-The CI for this PR should become green, since both the TOC and the links match.
-
 ## Settings
 
 Most of the time a setting's default value should be changed to a downstream
